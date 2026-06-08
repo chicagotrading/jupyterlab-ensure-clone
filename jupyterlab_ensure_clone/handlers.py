@@ -22,9 +22,12 @@ class RouteHandler(APIHandler):
     @tornado.web.authenticated
     def post(self):
         data = self.get_json_body()
-        repoUrl = data.get("repoUrl")
+        repoUrlEnvVar = data.get("repoUrlEnvVar")
+        if not repoUrlEnvVar:
+            raise tornado.web.HTTPError(400, "repoUrlEnvVar is required")
+        repoUrl = os.environ.get(repoUrlEnvVar)
         if not repoUrl:
-            raise tornado.web.HTTPError(400, "repoUrl is required")
+            raise tornado.web.HTTPError(400, reason=f"env var {repoUrlEnvVar} is not set")
         parsedUrl = urlparse(repoUrl)
         if not all((parsedUrl.scheme, parsedUrl.netloc, parsedUrl.path)):
             raise tornado.web.HTTPError(400, "invalid repoUrl")
