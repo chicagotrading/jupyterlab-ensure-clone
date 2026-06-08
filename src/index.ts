@@ -41,14 +41,13 @@ async function ensureClone(settings: any) {
         break;
       }
       input = input.value;
-      input.repoUrl = input.repoUrl || settings.repoUrl;
+      input.repoUrlEnvVar = settings.repoUrlEnvVar;
       input.targetDir = input.targetDir || settings.targetDir;
     }
   }
 }
 
 class LoginForm extends Widget {
-  private repoUrlInput: HTMLInputElement;
   private targetDirInput: HTMLInputElement;
   private usernameInput: HTMLInputElement;
   private passwordInput: HTMLInputElement;
@@ -59,13 +58,9 @@ class LoginForm extends Widget {
     if (settings.helpText) {
       this.node.appendChild(document.createElement('p')).textContent = settings.helpText;
     }
-    this.repoUrlInput = this.createInput({ placeholder: 'Repo URL' });
     this.targetDirInput = this.createInput({ placeholder: 'Target directory' });
     this.usernameInput = this.createInput({ placeholder: 'Username' });
     this.passwordInput = this.createInput({ placeholder: 'Password', type: 'password' });
-    if (!settings.repoUrl) {
-      this.node.appendChild(this.repoUrlInput);
-    }
     if (!settings.targetDir) {
       this.node.appendChild(this.targetDirInput);
     }
@@ -84,9 +79,8 @@ class LoginForm extends Widget {
     return input;
   }
 
-  getValue(): { repoUrl: string; targetDir: string; username: string; password: string } {
+  getValue(): { targetDir: string; username: string; password: string } {
     return {
-      repoUrl: this.repoUrlInput.value,
       targetDir: this.targetDirInput.value,
       username: this.usernameInput.value,
       password: this.passwordInput.value
