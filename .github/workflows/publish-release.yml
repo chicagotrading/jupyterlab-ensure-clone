@@ -39,8 +39,12 @@ jobs:
 
       - name: Finalize Release
         id: finalize-release
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # Publish to npm via OIDC trusted publishing (configured on npmjs.org for this
+        # repo + workflow + "release" environment) instead of a long-lived NPM_TOKEN, which
+        # npm revoked as part of its 2025 supply-chain security changes. The id-token: write
+        # permission above lets npm authenticate via OIDC. NPM_TOKEN is intentionally not set:
+        # jupyter_releaser skips its `npm whoami` precheck when no token is present (which would
+        # otherwise 401 under OIDC), and npm publishes using the OIDC credential.
         uses: jupyter-server/jupyter_releaser/.github/actions/finalize-release@v2
         with:
           # token: ${{ steps.app-token.outputs.token }}
